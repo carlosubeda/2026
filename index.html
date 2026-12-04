@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f4">
+  <meta name="description" content="Resumen anual personal de Carlos Úbeda con datos de demostración.">
+  <title>2026 / Carlos Úbeda — Annual Review</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="review-data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <section id="intro" class="intro" aria-labelledby="intro-title" hidden>
+    <h1 id="intro-title" class="intro-title">
+      <span id="intro-year"></span>
+      <span id="intro-name"></span>
+    </h1>
+    <button id="start" class="start-button" type="button" aria-label="Start. Abrir el resumen anual">Start</button>
+  </section>
+
+  <main id="dashboard" class="workspace" aria-label="Resumen anual">
+    <section id="overview" class="overview" aria-label="Paneles de actividad">
+      <header id="overview-heading" class="overview-heading">
+        <h1 id="overview-title" class="overview-title"></h1>
+        <button id="intro-shortcut" class="intro-shortcut" type="button">Volver a la intro</button>
+        <nav id="carousel-nav" class="carousel-nav" aria-label="Paneles de actividad"></nav>
+        <div class="metric-window">
+          <div id="metric-strip" class="panel-strip"></div>
+        </div>
+      </header>
+
+      <div class="timeline" id="timeline">
+        <div id="month-rows" class="month-rows" aria-label="Meses del año"></div>
+        <div class="plot-window">
+          <div id="plot-strip" class="panel-strip"></div>
+        </div>
+      </div>
+
+      <div class="summary-window">
+        <div id="summary-strip" class="panel-strip"></div>
+      </div>
+    </section>
+
+    <aside id="month-rail" class="month-rail" aria-label="Detalle mensual">
+      <div class="rail-inner">
+        <div id="desktop-month"></div>
+        <button id="unpin" class="unpin" type="button" aria-label="Cerrar detalle fijado" hidden>×</button>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="month-detail" class="month-detail" aria-labelledby="month-detail-title">
+    <header class="detail-heading">
+      <button id="return-to-overview" type="button" aria-label="Volver a los paneles">←</button>
+      <h2 id="month-detail-title">Months</h2>
+    </header>
+    <div id="month-scroll" class="month-scroll" tabindex="0" aria-label="Fichas mensuales">
+      <div id="month-stack" class="month-stack"></div>
+    </div>
+  </dialog>
+</body>
+</html>

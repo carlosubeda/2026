@@ -1,0 +1,659 @@
+:root {
+  color-scheme: light;
+  --canvas: #f5f5f4;
+  --paper: #fff;
+  --ink: #1c211c;
+  --muted: #656963;
+  --hairline: #d3d5d1;
+  --run: #397fbe;
+  --run-pale: #d9e8f7;
+  --swim: #6485a4;
+  --swim-pale: #bad5ec;
+  --listen: #558c24;
+  --listen-pale: #eaf3df;
+  --read: #a9601e;
+  --read-pale: #f5ecdf;
+  --watch: #bd1639;
+  --watch-pale: #f4d8df;
+  --gutter: 3.8125rem;
+  --plot-inset: 1.125rem;
+  --axis-offset: .4375rem;
+  --plot-end: .6875rem;
+  --row-size: 3.875rem;
+  --chart-top: 1rem;
+  --columns: 1.04fr 1.02fr 1fr 1fr .8fr;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: Arial, Helvetica, sans-serif;
+  font-synthesis: none;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; color: inherit; }
+button:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+button, [role="tab"] { -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+p { margin: 0 0 1em; }
+p:last-child { margin-bottom: 0; }
+
+.workspace {
+  width: min(100%, 106.5rem);
+  margin-inline: auto;
+  padding-inline-end: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.overview {
+  position: relative;
+  min-width: 0;
+  padding-bottom: 2.4rem;
+  --panel-shift: 0%;
+  --drag: 0px;
+}
+.overview::before,
+.overview-heading::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 var(--gutter);
+  width: 1px;
+  background: var(--hairline);
+  pointer-events: none;
+  z-index: 4;
+}
+.overview-heading {
+  position: relative;
+  z-index: 5;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--ink);
+  padding-block: 4.875rem .4375rem;
+}
+.overview-title {
+  position: absolute;
+  inset: 1rem auto auto calc(var(--gutter) + var(--plot-inset) + var(--axis-offset));
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+.intro, .intro-shortcut, .carousel-nav { display: none; }
+
+.metric-window, .summary-window { margin-inline-start: var(--gutter); }
+.panel-strip {
+  display: grid;
+  grid-template-columns: var(--columns);
+}
+.metric-panel, .summary-panel {
+  min-width: 0;
+  padding-inline: calc(var(--plot-inset) + var(--axis-offset)) var(--plot-end);
+}
+.metric-panel {
+  display: flex;
+  gap: clamp(.65rem, 1vw, 1.9rem);
+  align-items: end;
+  min-height: 2.8rem;
+}
+.metric-panel h2 {
+  margin: 0 0 .1875rem;
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+.metric-value {
+  display: flex;
+  align-items: end;
+  gap: .375rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.metric-total {
+  font-size: 1.0625rem;
+  line-height: 1;
+  letter-spacing: -.025em;
+}
+.metric-delta {
+  display: grid;
+  gap: .0625rem;
+  line-height: 1;
+  color: var(--muted);
+  font-size: .59rem;
+}
+.delta-amount { font-size: .52rem; }
+.metric-swim { color: var(--swim); }
+.metric-swim .metric-delta { color: var(--swim); }
+
+.timeline {
+  position: relative;
+  padding-block-start: var(--chart-top);
+}
+.month-rows {
+  display: grid;
+  grid-auto-rows: var(--row-size);
+  align-items: center;
+  padding-inline-start: .625rem;
+}
+.month-row {
+  border: 0;
+  border-radius: .6875rem;
+  padding: 0 0 0 .75rem;
+  width: 100%;
+  height: calc(var(--row-size) - .625rem);
+  text-align: left;
+  background: color-mix(in srgb, var(--paper) 86%, var(--canvas));
+  cursor: pointer;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+.month-row:hover, .month-row:focus-visible {
+  background: #eaece8;
+}
+.month-row[aria-pressed="true"] {
+  background: #e4e8e2;
+  box-shadow: inset 2px 0 0 #677161;
+}
+.month-abbr {
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 700;
+}
+.plot-window {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 0 var(--gutter);
+}
+.plot-panel {
+  position: relative;
+  min-width: 0;
+  padding: var(--chart-top) var(--plot-end) 0 var(--plot-inset);
+  --axis: calc(var(--plot-inset) + var(--axis-offset));
+}
+.plot-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 var(--axis);
+  width: 1px;
+  background: var(--accent);
+  opacity: .8;
+  z-index: 1;
+}
+.run { --accent: var(--run); --bar-color: var(--run-pale); }
+.listen { --accent: var(--listen); --bar-color: var(--listen-pale); }
+.read { --accent: var(--read); --bar-color: var(--read-pale); }
+.watch { --accent: var(--watch); --bar-color: var(--watch-pale); }
+.life { --accent: #2a2e29; }
+.plot-panel.life {
+  --axis: 43.75%;
+  padding-inline: 0;
+}
+
+.plot-row {
+  position: relative;
+  height: var(--row-size);
+  display: flex;
+  align-items: center;
+}
+.plot-bar {
+  border-radius: 1px;
+  width: var(--width);
+  height: calc(var(--row-size) - 1.375rem);
+  background: var(--bar-color);
+  display: flex;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+.swim-segment {
+  width: var(--swim-share);
+  background: var(--swim-pale);
+}
+.marker {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  width: calc(100% - var(--axis) + var(--plot-inset));
+  top: var(--day);
+  left: var(--axis-offset);
+  color: var(--accent);
+  transform: translate(-.3125rem, -50%);
+}
+.marker-dot {
+  width: .625rem;
+  height: .625rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.marker-label {
+  padding-inline-start: .25rem;
+  max-width: 100%;
+  font-size: .56rem;
+  line-height: 1.13;
+  white-space: pre-line;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.marker-with-photo { transform: translate(-1.1875rem, -50%); }
+.marker-with-photo .marker-label { font-weight: 700; }
+.marker-photo {
+  width: 2.375rem;
+  height: 2.375rem;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background-color: var(--bar-color);
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-size: cover;
+}
+.photo-oklou { background-image: url("assets/oklou.webp"); }
+.photo-loaded-honey { background-image: url("assets/loaded-honey.webp"); }
+.photo-jens-lekman { background-image: url("assets/jens-lekman.webp"); }
+.photo-flow { background-image: url("assets/flow.webp"); }
+.photo-the-apprentice { background-image: url("assets/the-apprentice.webp"); }
+.photo-mermaid-project {
+  background-image: url("assets/month-06.webp");
+  background-position: center;
+  background-size: cover;
+}
+.life .marker {
+  width: calc(100% - var(--axis));
+  left: var(--axis);
+  gap: .25rem;
+  transform: translate(-2px, -50%);
+}
+.life .marker-label { padding-inline-start: .125rem; }
+.life .marker-dot { width: .3125rem; height: var(--duration); border-radius: .25rem; }
+.life .milestone { --accent: #6a6e68; }
+.life .milestone .marker-dot { height: .3125rem; }
+.life .marker-left {
+  width: var(--axis);
+  left: 0;
+  justify-content: end;
+  flex-direction: row-reverse;
+  transform: translate(3px, -50%);
+  text-align: right;
+}
+
+.summary-panel {
+  color: #333833;
+  font-size: .875rem;
+  line-height: 1.32;
+}
+.summary-text { max-width: 29rem; }
+.scale {
+  height: 3.45rem;
+  margin-inline-start: calc(-1 * var(--axis-offset));
+  padding-block-start: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: .35rem;
+  color: var(--accent);
+  font-size: .65rem;
+}
+.scale-line {
+  position: relative;
+  display: block;
+  width: var(--width);
+  min-width: .8rem;
+  height: 1px;
+  background: currentColor;
+  opacity: .7;
+}
+.scale-line::before, .scale-line::after {
+  content: "";
+  position: absolute;
+  top: -.1625rem;
+  width: .35rem;
+  height: .35rem;
+  border: solid currentColor;
+  border-width: 1px 0 0 1px;
+  transform: rotate(-45deg);
+}
+.scale-line::before { left: 0; }
+.scale-line::after { right: 0; transform: rotate(135deg); }
+
+.month-rail {
+  position: fixed;
+  z-index: 7;
+  right: 1rem;
+  top: 1.25rem;
+  width: min(23rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2.5rem);
+  overflow: auto;
+  display: none;
+  border-radius: .6875rem;
+  box-shadow: 0 3px 4px #17201421, 0 6px 25px #17201414;
+}
+.month-rail.is-visible { display: block; }
+@media (max-width: 85.999rem) {
+  .month-rail:not(:has(.unpin:not([hidden]))) { pointer-events: none; }
+}
+.rail-inner { position: relative; }
+.month-card {
+  background: var(--paper);
+  min-width: 0;
+  border-radius: .6875rem;
+  overflow: clip;
+}
+.month-cover {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  height: 7.5rem;
+  background: #424a42;
+  color: #fff;
+}
+.month-cover::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(110deg, #121812a1 0%, #14201b3c 59%, #151b1b1a 100%);
+}
+.month-cover-image {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 54%;
+}
+.month-cover-title {
+  margin: 0;
+  padding: .875rem 2.125rem .875rem .625rem;
+  font-size: 1rem;
+  line-height: 1.2;
+  letter-spacing: -.018em;
+  text-transform: uppercase;
+}
+.month-body { padding: 0 .625rem 1.75rem; }
+.month-facts {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 1rem;
+  border-bottom: 1px solid var(--hairline);
+  padding-block: 1.125rem 1.25rem;
+}
+.month-metrics {
+  display: grid;
+  gap: .5rem;
+  align-content: start;
+  margin: 0;
+}
+.month-metric {
+  display: grid;
+  grid-template-columns: minmax(2.5rem, 5rem) minmax(0, 1fr);
+  gap: .625rem;
+  align-items: center;
+  min-width: 0;
+}
+.month-meter {
+  display: flex;
+  height: .875rem;
+  background: var(--bar-color);
+}
+.month-meter > span { width: var(--share); background: var(--fill, var(--accent)); }
+.month-meter .month-meter-swim { background: #8db4db; }
+.month-metric dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: .6875rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.month-highlights {
+  margin: 0;
+  border-inline-start: 1px solid var(--hairline);
+  padding: 0 0 0 1.25rem;
+  list-style: none;
+  color: #373c36;
+  text-transform: uppercase;
+  font-size: .6875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.month-facts:not(:has(.month-highlights)) { grid-template-columns: 1fr; }
+.month-notes {
+  padding-block-start: 1.75rem;
+  color: #333833;
+  font-size: .9375rem;
+  line-height: 1.35;
+}
+.unpin {
+  position: absolute;
+  top: .5rem;
+  right: .5rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: #1b251bbd;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.month-detail { display: none; }
+
+@media (min-width: 86rem) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) clamp(20rem, 22.35vw, 23rem);
+    gap: clamp(1.25rem, 2.3vw, 2.7rem);
+  }
+  .month-rail {
+    display: block;
+    position: sticky;
+    inset: 1.25rem auto auto;
+    margin-block-start: 1.25rem;
+    width: 100%;
+  }
+}
+@media (min-width: 56.25rem) and (max-width: 71.9rem) {
+  :root { --columns: 1.2fr 1fr .94fr .94fr .85fr; --plot-inset: .75rem; }
+  .metric-panel { gap: .5rem; }
+  .metric-value { gap: .2rem; }
+  .metric-total { font-size: .94rem; }
+  .marker-label { font-size: .54rem; }
+}
+@media (max-width: 56.249rem) {
+  :root { --chart-top: .9375rem; }
+  body:has(.intro:not([hidden])), body:has(.month-detail[open]) { overflow: hidden; }
+  .workspace { display: block; padding: 0; width: 100%; }
+  .overview { padding-bottom: 3.5rem; }
+  .overview-title, .month-rail, .month-rail.is-visible { display: none; }
+  .overview-heading {
+    position: sticky;
+    top: 0;
+    height: calc(6.9375rem + env(safe-area-inset-top));
+    padding: calc(2.875rem + env(safe-area-inset-top)) 0 .5rem;
+    touch-action: none;
+  }
+  .intro-shortcut {
+    display: block;
+    position: absolute;
+    top: .25rem;
+    left: .25rem;
+    opacity: 0;
+    z-index: 7;
+    border: 0;
+    border-radius: .25rem;
+    background: var(--paper);
+    padding: .375rem;
+    font-size: .75rem;
+    pointer-events: none;
+  }
+  .intro-shortcut:focus-visible { opacity: 1; pointer-events: auto; }
+  .carousel-nav {
+    display: flex;
+    justify-content: center;
+    position: absolute;
+    top: calc(.125rem + env(safe-area-inset-top));
+    inset-inline: 0;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .carousel-tab {
+    position: relative;
+    border: 0;
+    height: 1.625rem;
+    width: 1.1rem;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .carousel-tab::before {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 2px) .1rem auto;
+    height: 4px;
+    background: #d2d4d0;
+  }
+  .carousel-tab[aria-pressed="true"]::before { background: var(--accent); }
+  .panel-strip {
+    grid-template-columns: repeat(5, 100%);
+    transform: translate3d(calc(var(--panel-shift) + var(--drag)), 0, 0);
+    transition: transform 280ms cubic-bezier(.22, .72, .24, 1);
+  }
+  .overview.is-dragging .panel-strip { transition: none; }
+  .metric-window, .summary-window, .plot-window { overflow: clip; }
+  .metric-panel {
+    gap: clamp(.875rem, 4vw, 2rem);
+    min-height: 3.25rem;
+    align-items: start;
+  }
+  .metric-panel h2 {
+    margin-bottom: .25rem;
+    font-size: 1.25rem;
+  }
+  .metric-total { font-size: 1.25rem; }
+  .metric-delta { font-size: .58rem; }
+  .overview { --plot-end: max(1.25rem, 8%); }
+  .month-rows { padding-inline-end: .625rem; }
+  .plot-row .marker-label { font-size: .57rem; }
+  .summary-panel {
+    padding-inline: var(--plot-inset) var(--plot-end);
+    font-size: .925rem;
+    line-height: 1.32;
+  }
+  .scale { height: 3.55rem; margin-inline-start: 0; }
+  .overview { touch-action: pan-y pinch-zoom; }
+  .intro {
+    display: block;
+    position: fixed;
+    z-index: 10;
+    inset: 0;
+    background: var(--canvas);
+    touch-action: none;
+  }
+  .intro-title {
+    position: absolute;
+    top: 44.25%;
+    inset-inline: 0;
+    transform: translateY(-50%);
+    margin: 0;
+    padding-inline: 1rem;
+    text-align: center;
+    font-size: clamp(2.1rem, 10.25vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -.04em;
+  }
+  .intro-title span {
+    display: block;
+    animation: title-in 620ms cubic-bezier(.22,.72,.24,1) both;
+  }
+  .intro-title span + span { animation-delay: 80ms; }
+  @keyframes title-in {
+    from { opacity: 0; transform: translateY(.85rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .start-button {
+    position: absolute;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 4rem;
+    min-height: 2.5rem;
+    border: 0;
+    background: transparent;
+    font-size: .875rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .month-detail[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--ink);
+    background: var(--canvas);
+  }
+  .detail-heading {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: calc(3.5rem + env(safe-area-inset-top));
+    padding-block-start: env(safe-area-inset-top);
+    background: var(--canvas);
+    z-index: 15;
+  }
+  .detail-heading h2 {
+    margin: 0;
+    font-size: 1.0625rem;
+    letter-spacing: -.02em;
+  }
+  .detail-heading button {
+    position: absolute;
+    top: env(safe-area-inset-top);
+    inset-inline-start: .5rem;
+    border: 0;
+    padding: 0;
+    width: 2.75rem;
+    height: 3.5rem;
+    background: transparent;
+    font-size: 1.35rem;
+    cursor: pointer;
+  }
+  .month-scroll {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+  }
+  .month-stack { padding-inline: .6875rem; }
+  .month-stack .month-card {
+    position: sticky;
+    top: 0;
+    z-index: var(--stack-order);
+    scroll-snap-align: start;
+    min-height: calc(100dvh - 3.5rem - env(safe-area-inset-top));
+  }
+  .month-facts { margin-inline-end: .5rem; }
+  .month-notes { padding-block-start: 1.75rem; }
+}
+@media (max-width: 23rem) {
+  :root { --gutter: 3.15rem; --plot-inset: .95rem; }
+  .metric-panel { gap: .7rem; }
+  .metric-total { font-size: 1.1rem; }
+  .month-facts { gap: .625rem; }
+  .month-highlights { padding-inline-start: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
